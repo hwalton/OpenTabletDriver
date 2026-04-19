@@ -31,6 +31,7 @@ namespace OpenTabletDriver.Desktop.Interop.Input
         // A non-zero deviceId is essential for Adobe software to map tablet events to their
         // corresponding capabilities. Randomly generated and hopefully do not conflict with another driver.
         private const long DeviceId = 5303613955435230461;
+        private const bool ForcePlainMouseEvents = true;
 
         private int _currButtonStates;
         private int _prevButtonStates;
@@ -171,6 +172,9 @@ namespace OpenTabletDriver.Desktop.Interop.Input
 
         private void PostProximityEvent()
         {
+            if (ForcePlainMouseEvents)
+                return;
+
             var pointerType = _isEraser ?? false
                 ? NSPointingDeviceType.Eraser
                 : NSPointingDeviceType.Pen;
@@ -325,6 +329,9 @@ namespace OpenTabletDriver.Desktop.Interop.Input
 
                     PostProximityEvent();
 
+                    if (ForcePlainMouseEvents)
+                        return;
+
                     CGEventSetIntegerValueField(_mouseEvent, CGEventField.mouseEventSubtype, (long)CGMouseEventSubtype.TabletProximity);
                     CGEventSetIntegerValueField(_mouseEvent, CGEventField.tabletProximityEventEnterProximity, 1);
                     CGEventSetIntegerValueField(_mouseEvent, CGEventField.tabletProximityEventPointerType, (long)pointerType);
@@ -347,6 +354,9 @@ namespace OpenTabletDriver.Desktop.Interop.Input
                 buttons |= 4;
 
             CGEventSetDoubleValueField(_mouseEvent, CGEventField.mouseEventPressure, _pressure ?? 1.0);
+
+            if (ForcePlainMouseEvents)
+                return;
 
             CGEventSetIntegerValueField(_mouseEvent, CGEventField.mouseEventSubtype, (long)CGMouseEventSubtype.TabletPoint);
             // The fields of tabletEvent can only be set after the subtype is defined.
